@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Body Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-dark: #0b3a8c;
+    --bg-darker: #051f4d;
+    --grid-line: rgba(255, 255, 255, 0.15);
+    --grid-major: rgba(255, 255, 255, 0.3);
+    --text-main: #ffffff;
+    --text-muted: #a8c6e6;
+    --accent: #ffd400;
+    --accent-glow: rgba(255, 212, 0, 0.4);
+    --glass: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.3);
+    --font-head: 'Archivo Black', sans-serif;
+    --font-body: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+    background-color: #081f45;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Desktop Layout */
+body > .desktop-label {
+    display: none;
+    margin-top: 20px;
+    font-family: var(--font-head);
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+}
+
+/* Phone Frame */
+.phone-frame {
+    width: 390px;
+    height: 800px;
+    background: var(--bg-dark);
+    border-radius: 44px;
+    border: 10px solid #051f4d;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 500px) {
+    .phone-frame {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        border: none;
+    }
+    body > .desktop-label { display: block; }
+}
+
+/* Animated Background Canvas */
+#bg-canvas {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Scrollable Content */
+.scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    padding-bottom: 100px; /* Space for nav */
+    z-index: 1;
+    /* Hide scrollbar */
+    scrollbar-width: none; 
+    -ms-overflow-style: none;
+}
+.scroll-content::-webkit-scrollbar { display: none; }
+
+/* Typography & Components */
+h1, h2, h3 { font-family: var(--font-head); color: white; }
+.text-accent { color: var(--accent); }
+.text-muted { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Top Bar */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-top: 10px;
+}
+.brand-logo {
+    font-family: var(--font-head);
+    font-size: 24px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.brand-logo::before {
+    content: '';
+    width: 24px; height: 24px;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    position: relative;
+}
+.stats-group {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.stat-icon {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+}
+.flame-icon { color: #ff6b6b; }
+.goal-ring {
+    width: 32px; height: 32px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+}
+.goal-ring svg { position: absolute; }
+.goal-text { font-size: 0.7rem; z-index: 2; }
+
+/* Phase Banner */
+.phase-banner {
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+    border-left: 4px solid var(--accent);
+    padding: 16px;
+    margin-bottom: 24px;
+    border-radius: 0 8px 8px 0;
+    position: relative;
+}
+.phase-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+.phase-title { font-size: 1.8rem; line-height: 1.1; margin-bottom: 4px; }
+.phase-subline { font-size: 0.9rem; opacity: 0.9; }
+
+/* Today Card */
+.today-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    position: relative;
+}
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+.card-title { font-size: 1.4rem; }
+.card-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+.exercise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.exercise-row {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    border-left: 2px solid transparent;
+    transition: border-color 0.3s;
+}
+.exercise-row:hover { border-left-color: var(--accent); }
+.exercise-row .icon-box {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    margin-right: 12px;
+}
+.exercise-info h4 { font-size: 0.95rem; margin-bottom: 2px; }
+.exercise-info p { font-size: 0.8rem; color: var(--text-muted); }
+.btn-start {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #0b3a8c;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font-head);
+    font-size: 1rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255, 212, 0, 0.2);
+    transition: transform 0.1s, box-shadow 0.3s;
+}
+.btn-start:active { transform: scale(0.98); }
+
+/* Path Section */
+.path-section { margin-bottom: 24px; }
+.path-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+.path-title { font-size: 1.2rem; }
+.path-title span { color: var(--accent); }
+
+.timeline {
+    position: relative;
+    padding-left: 20px;
+}
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--grid-line));
+    border-radius: 2px;
+}
+.step-item {
+    position: relative;
+    margin-bottom: 24px;
+    padding-left: 20px;
+}
+.step-marker {
+    position: absolute;
+    left: -26px;
+    width: 16px; height: 16px;
+    background: var(--bg-dark);
+    border: 2px solid var(--grid-line);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
+.step-item.active .step-marker {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 15px var(--accent-glow);
+    transform: scale(1.2);
+}
+.step-item.active .step-marker::after {
+    content: '';
+    position: absolute;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.3;
+    animation: pulse 2s infinite;
+}
+.step-item.locked .step-marker { border-color: #333; color: #555; }
+.step-item.done .step-marker { border-color: var(--text-muted); color: var(--text-muted); }
+
+.step-content {
+    background: rgba(255,255,255,0.03);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: border-color 0.3s;
+}
+.step-item.active .step-content { border-color: var(--accent); background: rgba(255,212,0,0.05); }
+.step-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.tag-workout { color: #4facfe; background: rgba(79, 172, 254, 0.1); border: 1px solid rgba(79, 172, 254, 0.3); }
+.tag-lesson { color: #a8e6cf; background: rgba(168, 230, 207, 0.1); border: 1px solid rgba(168, 230, 207, 0.3); }
+.tag-checkpoint { color: #ffd400; background: rgba(255, 212, 0, 0.1); border: 1px solid rgba(255, 212, 0, 0.3); }
+.step-text { font-size: 0.9rem; line-height: 1.4; }
+
+/* Bottom Nav */
+.bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(11, 58, 140, 0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--glass-border);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-around;
+    z-index: 10;
+}
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.3s;
+}
+.nav-item.active { color: var(--accent); }
+.nav-icon {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+}
+.nav-icon svg { width: 100%; height: 100%; }
+.nav-label { font-size: 0.7rem; font-weight: 700; }
+
+/* Animations */
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.5); opacity: 0.2; }
+    100% { transform: scale(1); opacity: 0.5; }
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+@keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    #bg-canvas { animation: none; }
+    .step-marker { animation: none; }
+    .step-marker.active::after { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="desktop-label">Blueprint</div>
+
+<div class="phone-frame">
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="scroll-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="brand-logo">
+                <span>UB</span>
+            </div>
+            <div class="stats-group">
+                <div class="stat-item">
+                    <div class="stat-icon flame-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 22c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9zm0-2c-3.87 0-7-3.13-7-7 0-3.87 3.13-7 7-7 3.87 0 7 3.13 7 7 0 3.87-3.13 7-7 7z"/></svg>
+                    </div>
+                    <span>4</span>
+                </div>
+                <div class="stat-item">
+                    <span>160 XP</span>
+                </div>
+                <div class="stat-item goal-ring">
+                    <svg width="32" height="32">
+                        <circle cx="16" cy="16" r="14" fill="none" stroke="#0b3a8c" stroke-width="3" />
+                        <circle cx="16" cy="16" r="14" fill="none" stroke="#ffd400" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="35" />
+                    </svg>
+                    <span class="goal-text">30/50</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Phase Banner -->
+        <section class="phase-banner">
+            <div class="phase-label">PHASE 1 · WEEK 1</div>
+            <h2 class="phase-title">FOUNDATION</h2>
+            <div class="phase-subline">Form · Control · Consistency</div>
+        </section>
+
+        <!-- Today Card -->
+        <article class="today-card">
+            <div class="card-header">
+                <h3 class="card-title">Workout A · Full Body</h3>
+                <div class="card-meta">
+                    <span>4 Exercises</span>
+                    <span>•</span>
+                    <span>~35 min</span>
+                </div>
+            </div>
+            <div class="exercise-list">
+                <div class="exercise-row">
+                    <div class="icon-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M9 21v-8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8"/></svg>
+                    </div>
+                    <div class="exercise-info">
+                        <h4>Squat 3×8–10</h4>
+                        <p>Lower Body · Core</p>
+                    </div>
+                </div>
+                <div class="exercise-row">
+                    <div class="icon-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div class="exercise-info">
+                        <h4>Push-Up 3×8–10</h4>
+                        <p>Chest · Triceps</p>
+                    </div>
+                </div>
+                <div class="exercise-row">
+                    <div class="icon-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M5 5l14 14M5 19L19 5"/></svg>
+                    </div>
+                    <div class="exercise-info">
+                        <h4>Bent-Over Row 3×8–10</h4>
+                        <p>Back · Biceps</p>
+                    </div>
+                </div>
+                <div class="exercise-row">
+                    <div class="icon-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                    </div>
+                    <div class="exercise-info">
+                        <h4>Plank 2×20–40s</h4>
+                        <p>Core Stability</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-start">Start Workout</button>
+        </article>
+
+        <!-- Your Path -->
+        <section class="path-section">
+            <div class="path-header">
+                <h3 class="path-title">YOUR <span class="text-accent">PATH</span></h3>
+            </div>
+            <div class="timeline">
+                
+                <div class="step-item active">
+                    <div class="step-marker">1</div>
+                    <div class="step-content">
+                        <span class="step-tag tag-workout">Workout</span>
+                        <div class="step-text">
+                            <strong>Workout A · Full Body</strong>
+                            <div style="font-size:0.8rem; margin-top:4px; color:var(--text-muted)">Current Focus</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-item locked">
+                    <div class="step-marker">2</div>
+                    <div class="step-content">
+                        <span class="step-tag tag-lesson">Lesson</span>
+                        <div class="step-text">
+                            <strong>Principle 2 · Mind–Muscle</strong>
+                            <div style="font-size:0.8rem; margin-top:4px; color:var(--text-muted)">Connect to movement</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-item locked">
+                    <div class="step-marker">3</div>
+                    <div class="step-content">
+                        <span class="step-tag tag-workout">Workout</span>
+                        <div class="step-text">
+                            <strong>Workout B · Full Body</strong>
+                            <div style="font-size:0.8rem; margin-top:4px; color:var(--text-muted)">Strength & Power</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-item locked">
+                    <div class="step-marker">4</div>
+                    <div class="step-content">
+                        <span class="step-tag tag-lesson">Lesson</span>
+                        <div class="step-text">
+                            <strong>Principle 3 · Time Under Tension</strong>
+                            <div style="font-size:0.8rem; margin-top:4px; color:var(--text-muted)">Tempo training</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-item locked">
+                    <div class="step-marker">5</div>
+                    <div class="step-content">
+                        <span class="step-tag tag-checkpoint">Checkpoint</span>
+                        <div class="step-text">
+                            <strong>Week 1 Checkpoint</strong>
+                            <div style="font-size:0.8rem; margin-top:4px; color:var(--text-muted)">Assessment & Review</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </div>
+            <span class="nav-label">Path</span>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+            </div>
+            <span class="nav-label">Train</span>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 6 13.5 15.6 8.5 10.6 1 18"></polyline>
+                    <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+            </div>
+            <span class="nav-label">Progress</span>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+            <span class="nav-label">Profile</span>
+        </div>
+    </nav>
+</div>
+
+<script>
+    // Canvas Animation for Blueprint Background
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let time = 0;
+
+    // Check for reduced motion preference
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function resize() {
+        const rect = document.querySelector('.phone-frame').getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = width;
+        canvas.height = height;
+    }
+
+    function drawGrid() {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        const majorStep = 40;
+        const minorStep = 8;
+
+        // Vertical Lines
+        for (let x = 0; x <= width; x += minorStep) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+        }
+        // Horizontal Lines
+        for (let y = 0; y <= height; y += minorStep) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+        }
+        
+        // Major Grid Lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= width; x += majorStep) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+        }
+        for (let y = 0; y <= height; y += majorStep) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+        }
+    }
+
+    function drawFigure() {
+        const cx = width / 2;
+        const cy = height / 2 + 50;
+        const scale = 1.5;
+        
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Squat Figure Geometry
+        const legLength = 60 * scale;
+        const torsoHeight = 80 * scale;
+        const armLength = 50 * scale;
+        
+        // Calculate positions based on time for subtle movement
+        const sway = Math.sin(time * 0.001) * 5;
+        
+        // Left Leg
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - torsoHeight); // Shoulder
+        ctx.lineTo(cx - 20 * scale, cy); // Knee
+        ctx.lineTo(cx - 30 * scale, height - 50); // Foot
+        ctx.stroke();
+
+        // Right Leg
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - torsoHeight);
+        ctx.lineTo(cx + 20 * scale, cy);
+        ctx.lineTo(cx + 30 * scale, height - 50);
+        ctx.stroke();
+
+        // Torso
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - torsoHeight);
+        ctx.lineTo(cx, cy - torsoHeight - 40 * scale); // Head
+        ctx.stroke();
+
+        // Arms (Holding measurement tape)
+        ctx.beginPath();
+        ctx.moveTo(cx - 20 * scale, cy - torsoHeight);
+        ctx.lineTo(cx - 60 * scale, cy - 20 * scale); // Left Hand
+        ctx.moveTo(cx + 20 * scale, cy - torsoHeight);
+        ctx.lineTo(cx + 60 * scale, cy - 20 * scale); // Right Hand
+        ctx.stroke();
+
+        // Measurement Arrows
+        ctx.strokeStyle = '#ffd400';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        
+        // Horizontal measurement line
+        ctx.beginPath();
+        ctx.moveTo(cx - 80 * scale, cy - 40 * scale);
+        ctx.lineTo(cx + 80 * scale, cy - 40 * scale);
+        ctx.stroke();
+
+        // Vertical measurement line
+        ctx.beginPath();
+        ctx.moveTo(cx - 40 * scale, cy - 120 * scale);
+        ctx.lineTo(cx - 40 * scale, cy + 80 * scale);
+        ctx.stroke();
+        
+        ctx.setLineDash([]);
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+        
+        drawGrid();
+        drawFigure();
+
+        // Draw connecting lines for the figure with animation
+        ctx.strokeStyle = 'rgba(255, 212, 0, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(width/2, height/2);
+        ctx.arc(width/2, height/2, 60, 0, Math.PI * 2);
+        ctx.stroke();
+
+        time += 16;
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    animate();
+
+    // Nav Interaction
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // Button Press Effect
+    document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('mousedown', function() {
+            this.style.transform = 'scale(0.96)';
+        });
+        btn.addEventListener('mouseup', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+</script>
+</body>
+</html>

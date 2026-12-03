@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UB App — Mockup</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #001b71; --deep: #000c3a; --royal: #1f4dff; --sky: #6f93ff; --ice: #eef2fb;
+    --ink: #0b1230; --muted: #66708f; --line: #dfe5f5; --gold: #ffb928; --flame: #ff7a1a; --ok: #19c37d; --no: #ff5a6a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Archivo", system-ui, sans-serif; background: radial-gradient(900px 600px at 50% 0%, #0a2bbf44, transparent), var(--deep); color: var(--ink); min-height: 100vh; }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+
+  /* Presenter frame (desktop) — the phone screen fills the page on real phones */
+  .stage { display: grid; grid-template-columns: 260px 390px; gap: 48px; justify-content: center; align-items: start; padding: 40px 16px; }
+  .side { color: #fff; position: sticky; top: 40px; }
+  .side h1 { font-stretch: 120%; font-weight: 900; font-size: 26px; text-transform: uppercase; line-height: 1; }
+  .side p { color: rgba(255,255,255,.65); font-size: 14px; margin: 10px 0 22px; }
+  .side nav { display: grid; gap: 6px; }
+  .side nav button { text-align: left; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); color: #fff; font-weight: 700; font-size: 14px; }
+  .side nav button.on { background: var(--royal); border-color: var(--royal); }
+  .side small { display: block; margin-top: 18px; font-size: 12px; color: #ffd76a; }
+  .phone { width: 390px; height: 800px; border-radius: 48px; border: 10px solid #1a2140; background: #fff; overflow: hidden; position: relative; box-shadow: 0 50px 100px -40px rgba(31,77,255,.7); }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; background: #fff; }
+  .screen.on { display: flex; animation: in .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes in { from { opacity: 0; transform: translateY(12px); } }
+  .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+  /* Top status bar */
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 12px; border-bottom: 1px solid var(--line); }
+  .bar .logo { width: 34px; height: 34px; }
+  .chips { display: flex; gap: 14px; font-weight: 900; font-size: 15px; }
+  .chip { display: flex; align-items: center; gap: 5px; }
+  .chip.streak { color: var(--flame); } .chip.xp { color: var(--royal); } .chip.goal { color: var(--ok); }
+  .ring { --p: .6; width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--ok) calc(var(--p) * 360deg), #e5e9f5 0); display: grid; place-items: center; }
+  .ring::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+
+  /* Path */
+  .unit { margin: 16px; padding: 16px 18px; border-radius: 18px; background: linear-gradient(135deg, var(--navy), var(--royal)); color: #fff; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 6px 0 #00125a; }
+  .unit b { display: block; font-stretch: 115%; font-weight: 900; font-size: 18px; text-transform: uppercase; }
+  .unit span { font-size: 13px; opacity: .85; }
+  .unit .book { font-size: 22px; background: rgba(255,255,255,.18); width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+  .path { position: relative; padding: 10px 0 120px; }
+  .node { position: relative; width: 76px; height: 72px; margin: 0 auto 22px; transform: translateX(var(--off)); }
+  .node button { width: 76px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; color: #fff; background: var(--c, #cfd6ea); box-shadow: 0 7px 0 var(--s, #aab3cf); transition: transform .1s; }
+  .node button:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--s); }
+  .node.done { --c: var(--gold); --s: #d18f00; }
+  .node.now { --c: var(--royal); --s: #0b2bb3; }
+  .node.locked button { color: #9aa4c2; cursor: default; }
+  .node.now::before { content: ""; pointer-events: none; position: absolute; inset: -9px; border-radius: 50%; border: 4px solid rgba(31,77,255,.25); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); opacity: .5; } }
+  .node .tip { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 12px; font-weight: 900; font-size: 13px; color: var(--royal); box-shadow: 0 4px 0 var(--line); }
+  .node .tip::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--line); }
+  .node .lbl { position: absolute; top: 24px; left: calc(100% + 12px); width: 120px; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.2; }
+  .node.flip .lbl { left: auto; right: calc(100% + 12px); text-align: right; }
+
+  /* Bottom nav */
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding: 8px 6px 18px; background: #fff; }
+  .tabs button { display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: var(--muted); padding: 6px; border-radius: 12px; }
+  .tabs button i { font-style: normal; font-size: 21px; }
+  .tabs button.on { color: var(--royal); background: #eef2ff; }
+
+  /* Shared lesson / workout chrome */
+  .topline { display: flex; align-items: center; gap: 14px; padding: 20px 18px 10px; }
+  .x { font-size: 22px; color: var(--muted); }
+  .prog { flex: 1; height: 14px; border-radius: 99px; background: #e5e9f5; overflow: hidden; }
+  .prog i { display: block; height: 100%; width: var(--w, 30%); background: linear-gradient(90deg, var(--ok), #59e0a3); border-radius: 99px; transition: width .4s; }
+  .pad { padding: 10px 20px 20px; }
+  .kicker { font-size: 12px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--royal); }
+  h2 { font-stretch: 112%; font-weight: 900; font-size: 26px; line-height: 1.1; margin: 8px 0 12px; }
+  .card { border: 2px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 0 4px 0 var(--line); margin-bottom: 14px; }
+  .card p { color: #3b4466; font-size: 15px; line-height: 1.45; }
+  .src { margin-top: 8px; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .opts { display: grid; gap: 10px; margin-top: 6px; }
+  .opt { text-align: left; padding: 15px 16px; border-radius: 16px; border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); font-weight: 800; font-size: 15px; }
+  .opt.sel { border-color: var(--sky); background: #eef2ff; box-shadow: 0 4px 0 var(--sky); }
+  .opt.right { border-color: var(--ok); background: #e8fbf2; box-shadow: 0 4px 0 var(--ok); }
+  .opt.wrong { border-color: var(--no); background: #fff0f1; box-shadow: 0 4px 0 var(--no); }
+  .foot { padding: 14px 20px 22px; border-top: 1px solid var(--line); }
+  .foot.ok { background: #e8fbf2; border-color: #bff0d8; } .foot.bad { background: #fff0f1; border-color: #ffd3d7; }
+  .fb { font-weight: 900; font-size: 17px; margin-bottom: 4px; } .foot.ok .fb { color: #0a8f57; } .foot.bad .fb { color: #d6323f; }
+  .fbt { font-size: 14px; color: #3b4466; margin-bottom: 12px; }
+  .big { width: 100%; padding: 16px; border-radius: 16px; font-weight: 900; font-size: 16px; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--royal); box-shadow: 0 5px 0 #0b2bb3; }
+  .big:disabled { background: #e5e9f5; color: #9aa4c2; box-shadow: 0 5px 0 #cfd6ea; cursor: default; }
+  .big.green { background: var(--ok); box-shadow: 0 5px 0 #0a8f57; }
+  .big:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #0b2bb3; }
+
+  /* Workout */
+  .fig { height: 210px; border-radius: 18px; background: radial-gradient(circle at 50% 85%, rgba(31,77,255,.22), transparent 70%), #050b2c; margin-bottom: 14px; }
+  .fig svg { width: 100%; height: 100%; display: block; }
+  .exhead { display: flex; justify-content: space-between; align-items: baseline; }
+  .dose { font-weight: 900; color: var(--royal); }
+  .cue { display: flex; gap: 10px; align-items: flex-start; background: #eef2ff; border-radius: 14px; padding: 12px; font-size: 14px; color: #283158; margin: 10px 0 14px; }
+  .cue b { color: var(--royal); }
+  .sets { display: grid; gap: 10px; }
+  .set { display: grid; grid-template-columns: 34px 1fr 1fr 52px; gap: 8px; align-items: center; }
+  .set .n { font-weight: 900; color: var(--muted); text-align: center; }
+  .set input { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid var(--line); font: inherit; font-weight: 800; text-align: center; }
+  .set .tick { height: 46px; border-radius: 12px; border: 2px solid var(--line); font-size: 20px; color: #c3cbe0; }
+  .set.done .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .set.done input { background: #e8fbf2; border-color: #bff0d8; }
+  .rest { display: none; align-items: center; gap: 14px; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: var(--deep); color: #fff; }
+  .rest.on { display: flex; }
+  .rest .clock { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: conic-gradient(var(--sky) calc(var(--r, 1) * 360deg), rgba(255,255,255,.12) 0); }
+  .rest .clock span { width: 44px; height: 44px; border-radius: 50%; background: var(--deep); display: grid; place-items: center; font-size: 14px; }
+  .rest p { font-size: 13px; opacity: .8; } .rest b { display: block; font-size: 15px; opacity: 1; }
+  .rest button { margin-left: auto; font-weight: 800; font-size: 13px; color: var(--sky); }
+
+  /* Celebrate */
+  .win { align-items: center; justify-content: center; text-align: center; padding: 28px; background: linear-gradient(180deg, #fff, #eef2ff); }
+  .burst { font-size: 84px; animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform: scale(.2) rotate(-20deg); } }
+  .win h2 { font-size: 30px; margin-top: 14px; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin: 22px 0; }
+  .stat { border: 2px solid var(--line); border-radius: 16px; padding: 12px 6px; box-shadow: 0 4px 0 var(--line); }
+  .stat b { display: block; font-size: 22px; font-weight: 900; white-space: nowrap; }
+  .stat span { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .stat.f b { color: var(--flame); } .stat.x b { color: var(--royal); } .stat.g b { color: var(--ok); }
+  .next { width: 100%; text-align: left; margin-bottom: 18px; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(840px) rotate(540deg); } }
+
+  /* Progress */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; margin-top: 6px; }
+  .week div { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .week i { display: grid; place-items: center; margin: 6px auto 0; width: 34px; height: 34px; border-radius: 50%; background: #eef1f8; font-style: normal; font-size: 16px; }
+  .week .lit i { background: var(--flame); color: #fff; }
+  .week .today i { outline: 3px solid var(--royal); outline-offset: 2px; }
+  .phasebar { height: 16px; border-radius: 99px; background: #e5e9f5; margin: 10px 0 6px; overflow: hidden; }
+  .phasebar i { display: block; height: 100%; width: 17%; background: linear-gradient(90deg, var(--navy), var(--royal)); }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 110px; margin-top: 10px; }
+  .bars div { flex: 1; text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .bars i { display: block; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--sky), var(--royal)); margin-bottom: 6px; }
+  .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .badge { text-align: center; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--line); font-size: 12px; font-weight: 800; }
+  .badge i { display: block; font-size: 30px; font-style: normal; margin-bottom: 4px; }
+  .badge.off { opacity: .4; filter: grayscale(1); }
+
+  @media (max-width: 760px) {
+    body { background: #fff; }
+    .stage { display: block; padding: 0; }
+    .side { display: none; }
+    .phone { width: 100%; height: 100vh; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <h1>UB App<br>Mockup</h1>
+    <p>Learn a principle → do the workout → keep the streak. Click through like a real user, or jump to a screen.</p>
+    <nav id="jump">
+      <button data-go="home" class="on">1 · Path (home)</button>
+      <button data-go="lesson">2 · Lesson + quick check</button>
+      <button data-go="workout">3 · Workout</button>
+      <button data-go="win">4 · Session complete</button>
+      <button data-go="progress">5 · Progress</button>
+    </nav>
+    <small>MOCKUP · sample data · nothing saved or sent</small>
+  </aside>
+
+  <div class="phone" id="phone">
+
+    <!-- 1 HOME / PATH -->
+    <section class="screen on" id="home">
+      <div class="bar">
+        <img class="logo" src="assets/logo_1.png" alt="UB">
+        <div class="chips">
+          <span class="chip streak" title="Day streak">🔥 <b class="v-streak">3</b></span>
+          <span class="chip xp" title="Total XP">⚡ <b class="v-xp">120</b></span>
+          <span class="chip goal" title="Today's goal"><span class="ring" id="goalRing"></span> <b class="v-goal">20/50</b></span>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="unit"><div><span>Phase 1 · Week 1</span><b>Foundation</b><span>Form, control, consistency</span></div><div class="book" title="Open in the book">📖</div></div>
+        <div class="path" id="path"></div>
+      </div>
+      <nav class="tabs"><button class="on" data-go="home"><i>🛡️</i>Path</button><button data-go="workout"><i>🏋️</i>Train</button><button data-go="progress"><i>📈</i>Progress</button><button><i>👤</i>Profile</button></nav>
+    </section>
+
+    <!-- 2 LESSON -->
+    <section class="screen" id="lesson">
+      <div class="topline"><button class="x" data-go="home" aria-label="Close">✕</button><div class="prog"><i id="lprog" style="--w:50%"></i></div></div>
+      <div class="scroll pad">
+        <div class="kicker">Principle 4 · Progressive overload</div>
+        <h2>Reps first, then weight</h2>
+        <div class="card">
+          <p>Pick a weight you can control for every rep. Each session, add one rep per set. When you reach the top of the range, add a little weight and start again at the bottom.</p>
+          <div class="src">From the book · Ch. 4</div>
+        </div>
+        <div class="kicker" style="margin:18px 0 8px">Quick check</div>
+        <h2 style="font-size:20px">Your target is 3 × 8–10. Where do you start?</h2>
+        <div class="opts" id="opts">
+          <button class="opt" data-ok="1">Start at 8 reps</button>
+          <button class="opt">Start at 10 reps</button>
+          <button class="opt">As many reps as possible</button>
+        </div>
+      </div>
+      <div class="foot" id="lfoot">
+        <div id="fbwrap" hidden><div class="fb" id="fb"></div><div class="fbt" id="fbt"></div></div>
+        <button class="big" id="check" disabled>Check</button>
+      </div>
+    </section>
+
+    <!-- 3 WORKOUT -->
+    <section class="screen" id="workout">
+      <div class="topline"><button class="x" data-go="home" aria-label="Close">✕</button><div class="prog"><i id="wprog" style="--w:8%"></i></div><b style="font-size:13px;color:var(--muted)" id="wcount">1/4</b></div>
+      <div class="scroll pad">
+        <div class="kicker">Workout A · Full body</div>
+        <div class="fig"><svg class="fig" id="wfig" data-ex="squat" role="img" aria-label="Exercise drawing"></svg></div>
+        <div class="exhead"><h2 id="wname" style="margin:0">Goblet Squat</h2><span class="dose" id="wdose">3 × 8–10</span></div>
+        <div class="cue"><span>🎯</span><div><b>Focus:</b> <span id="wfocus">Control the descent, drive through heels</span></div></div>
+        <div class="sets" id="sets"></div>
+        <div class="rest" id="rest"><div class="clock" id="rclock"><span id="rsec">60</span></div><p><b>Rest</b>Book range: 30–120 sec</p><button id="skip">Skip</button></div>
+      </div>
+      <div class="foot"><button class="big" id="nextEx" disabled>Next exercise</button></div>
+    </section>
+
+    <!-- 4 COMPLETE -->
+    <section class="screen win" id="win">
+      <div class="confetti" id="confetti"></div>
+      <div class="burst">🏆</div>
+      <h2>Workout A complete!</h2>
+      <p style="color:var(--muted)">That's how the foundation gets built.</p>
+      <div class="stats3">
+        <div class="stat f"><b>🔥 <span class="v-streak">4</span></b><span>Day streak</span></div>
+        <div class="stat x"><b>+40</b><span>XP</span></div>
+        <div class="stat g"><b>12</b><span>Sets done</span></div>
+      </div>
+      <div class="card next"><div class="kicker">Up next</div><p style="font-weight:800;color:var(--ink);margin-top:4px">Lesson · Mind–muscle connection</p><p style="font-size:13px">Rest day tomorrow — the book says take at least one between sessions.</p></div>
+      <button class="big green" data-go="home" id="claim">Continue</button>
+    </section>
+
+    <!-- 5 PROGRESS -->
+    <section class="screen" id="progress">
+      <div class="bar"><b style="font-stretch:115%;font-weight:900;font-size:20px;text-transform:uppercase">Progress</b><div class="chips"><span class="chip streak">🔥 <b class="v-streak">3</b></span><span class="chip xp">⚡ <b class="v-xp">120</b></span></div></div>
+      <div class="scroll pad">
+        <div class="card"><div class="kicker">This week</div>
+          <div class="week" id="week"></div>
+          <p style="font-size:13px;margin-top:10px">3 training days a week. Rest days keep the streak — they're part of the plan.</p></div>
+        <div class="card"><div class="kicker">Phase 1 · Foundation</div>
+          <div class="phasebar"><i></i></div><p style="font-size:13px">Week 1 · then your goal phase: fat loss <b>or</b> muscle building</p></div>
+        <div class="card"><div class="kicker">Goblet squat · total reps</div>
+          <div class="bars"><div><i style="height:40px"></i>Wk1</div><div><i style="height:52px"></i>Wk2</div><div><i style="height:64px"></i>Wk3</div><div><i style="height:48px;opacity:.5"></i>Wk4*</div></div>
+          <p style="font-size:12px;margin-top:8px">*Weight went up, reps reset — that's progress, not a drop. (Sample data)</p></div>
+        <div class="kicker" style="margin:6px 0 10px">Badges</div>
+        <div class="badges">
+          <div class="badge"><i>🛡️</i>First workout</div><div class="badge"><i>🔥</i>3-day streak</div><div class="badge"><i>📖</i>Principle 1</div>
+          <div class="badge off"><i>🎯</i>All 7 principles</div><div class="badge off"><i>🏗️</i>Foundation done</div><div class="badge off"><i>⚖️</i>First weight jump</div>
+        </div>
+      </div>
+      <nav class="tabs"><button data-go="home"><i>🛡️</i>Path</button><button data-go="workout"><i>🏋️</i>Train</button><button class="on" data-go="progress"><i>📈</i>Progress</button><button><i>👤</i>Profile</button></nav>
+    </section>
+  </div>
+</div>
+
+<script src="assets/figures.js"></script>
+<script>
+  // ---- Sample state (mockup only, nothing is saved) ----
+  const S = { streak: 3, xp: 120, goal: 20, goalMax: 50, at: 2 };
+  const PATH = [
+    { t: 'lesson', icon: '📖', label: 'Welcome · the 7 principles' },
+    { t: 'lesson', icon: '🎯', label: 'Principle 1 · Proper form' },
+    { t: 'workout', icon: '🏋️', label: 'Workout A', tip: 'START' },
+    { t: 'lesson', icon: '🧠', label: 'Principle 2 · Mind–muscle' },
+    { t: 'workout', icon: '🏋️', label: 'Workout B' },
+    { t: 'lesson', icon: '⏱️', label: 'Principle 3 · Time under tension' },
+    { t: 'lesson', icon: '📈', label: 'Principle 4 · Reps first, then weight' },
+    { t: 'workout', icon: '🏋️', label: 'Workout A' },
+    { t: 'check', icon: '🏆', label: 'Week 1 checkpoint' },
+  ];
+  const OFF = [0, 60, 80, 40, -30, -70, -40, 30, 0];
+
+  const $ = s => document.querySelector(s);
+  function paint() {
+    document.querySelectorAll('.v-streak').forEach(e => e.textContent = S.streak);
+    document.querySelectorAll('.v-xp').forEach(e => e.textContent = S.xp);
+    document.querySelectorAll('.v-goal').forEach(e => e.textContent = `${Math.min(S.goal, S.goalMax)}/${S.goalMax}`);
+    $('#goalRing').style.setProperty('--p', Math.min(1, S.goal / S.goalMax));
+    $('#path').innerHTML = PATH.map((n, i) => {
+      const st = i < S.at ? 'done' : i === S.at ? 'now' : 'locked';
+      return `<div class="node ${st} ${OFF[i] > 0 ? 'flip' : ''}" style="--off:${OFF[i]}px">
+        ${st === 'now' ? `<div class="tip">${n.tip || 'START'}</div>` : ''}
+        <button data-node="${i}" aria-label="${n.label}">${st === 'done' ? '✓' : st === 'locked' ? '🔒' : n.icon}</button>
+        <div class="lbl">${n.label}</div></div>`;
+    }).join('');
+    const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'], lit = S.streak >= 4 ? [0, 1, 2, 3] : [0, 1, 2];
+    $('#week').innerHTML = days.map((d, i) => `<div class="${lit.includes(i) ? 'lit' : ''} ${i === lit.length - 1 ? 'today' : ''}">${d}<i>${lit.includes(i) ? '🔥' : ''}</i></div>`).join('');
+  }
+
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    document.querySelectorAll('#jump button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+    if (id === 'workout') startWorkout();
+    if (id === 'lesson') resetLesson();
+    if (id === 'win') celebrate();
+  }
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+    const n = e.target.closest('[data-node]'); if (!n) return;
+    const i = +n.dataset.node; if (i > S.at) return;
+    go(PATH[i].t === 'workout' ? 'workout' : 'lesson');
+  });
+
+  // ---- Lesson + quick check ----
+  let pick = null;
+  function resetLesson() {
+    pick = null; $('#check').disabled = true; $('#check').textContent = 'Check'; $('#check').className = 'big';
+    $('#lfoot').className = 'foot'; $('#fbwrap').hidden = true; $('#lprog').style.setProperty('--w', '50%');
+    document.querySelectorAll('.opt').forEach(o => o.className = 'opt');
+  }
+  document.querySelectorAll('.opt').forEach(o => o.addEventListener('click', () => {
+    if ($('#check').textContent !== 'Check') return;
+    document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === o)); pick = o; $('#check').disabled = false;
+  }));
+  $('#check').addEventListener('click', () => {
+    if ($('#check').textContent === 'Continue') { S.xp += 10; S.goal += 10; if (S.at < PATH.length - 1 && PATH[S.at].t !== 'workout') S.at++; paint(); return go('home'); }
+    const ok = !!pick.dataset.ok;
+    pick.className = 'opt ' + (ok ? 'right' : 'wrong');
+    if (!ok) document.querySelector('.opt[data-ok]').classList.add('right');
+    $('#lfoot').className = 'foot ' + (ok ? 'ok' : 'bad'); $('#fbwrap').hidden = false;
+    $('#fb').textContent = ok ? 'Nice! +10 XP' : 'Not quite — no penalty';
+    $('#fbt').textContent = 'The book: if the range is 8–10, start at 8 and add one rep per set each session.';
+    $('#check').textContent = 'Continue'; $('#check').className = 'big ' + (ok ? 'green' : '');
+    $('#lprog').style.setProperty('--w', '100%');
+  });
+
+  // ---- Workout (Workout A from the book's beginner program) ----
+  const WA = [
+    { ex: 'squat', name: 'Goblet Squat', dose: '3 × 8–10', focus: 'Control the descent, drive through heels', reps: 8, kg: 12 },
+    { ex: 'pushup', name: 'Push-Up', dose: '3 × 8–10', focus: 'Chest and triceps, full range of motion', reps: 8, kg: '' },
+    { ex: 'row', name: 'Bent-Over Row', dose: '3 × 8–10', focus: 'Pull with the back, squeeze shoulder blades', reps: 8, kg: 10 },
+    { ex: 'plank', name: 'Plank', dose: '2 × 20–40 sec', focus: 'Core bracing, steady breathing', reps: '30s', kg: '', sets: 2 },
+  ];
+  let wi = 0, timer = null;
+  function startWorkout() { wi = 0; showEx(); }
+  function showEx() {
+    const w = WA[wi];
+    $('#wname').textContent = w.name; $('#wdose').textContent = w.dose; $('#wfocus').textContent = w.focus;
+    $('#wcount').textContent = `${wi + 1}/${WA.length}`; $('#wprog').style.setProperty('--w', `${(wi / WA.length) * 100 + 8}%`);
+    const svg = $('#wfig'); svg.innerHTML = ''; delete svg.__fig; svg.dataset.ex = w.ex; window.drawFigures && drawFigures(svg.parentElement);
+    $('#sets').innerHTML = Array.from({ length: w.sets || 3 }, (_, i) => `<div class="set"><span class="n">${i + 1}</span>
+      <input inputmode="numeric" value="${w.reps}" aria-label="Reps set ${i + 1}"><input inputmode="decimal" value="${w.kg}" placeholder="kg" aria-label="Weight set ${i + 1}">
+      <button class="tick" aria-label="Mark set ${i + 1} done">✓</button></div>`).join('');
+    $('#nextEx').disabled = true; $('#nextEx').textContent = wi === WA.length - 1 ? 'Finish workout' : 'Next exercise';
+    $('#rest').classList.remove('on'); clearInterval(timer);
+  }
+  $('#sets').addEventListener('click', e => {
+    const b = e.target.closest('.tick'); if (!b) return;
+    b.parentElement.classList.toggle('done');
+    const all = [...document.querySelectorAll('#sets .set')], done = all.filter(s => s.classList.contains('done')).length;
+    $('#nextEx').disabled = done < all.length;
+    if (b.parentElement.classList.contains('done') && done < all.length) rest(60);
+  });
+  function rest(sec) {
+    clearInterval(timer); let left = sec; $('#rest').classList.add('on');
+    const tick = () => { $('#rsec').textContent = left; $('#rclock').style.setProperty('--r', left / sec); if (left-- <= 0) { clearInterval(timer); $('#rest').classList.remove('on'); } };
+    tick(); timer = setInterval(tick, 1000);
+  }
+  $('#skip').addEventListener('click', () => { clearInterval(timer); $('#rest').classList.remove('on'); });
+  $('#nextEx').addEventListener('click', () => { if (wi < WA.length - 1) { wi++; showEx(); } else go('win'); });
+
+  // ---- Celebrate ----
+  let claimed = false;
+  function celebrate() {
+    if (!claimed) { claimed = true; S.streak = 4; S.xp += 40; S.goal += 40; S.at = Math.max(S.at, 3); paint(); }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = $('#confetti'), cols = ['#1f4dff', '#ffb928', '#19c37d', '#ff7a1a', '#6f93ff'];
+    c.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * 5)]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s"></i>`).join('');
+  }
+
+  paint();
+  if (location.hash) go(location.hash.slice(1));
+</script>
+</body>
+</html>

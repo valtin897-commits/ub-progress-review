@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Body Blueprint - Chrome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-dark: #0d0f14;
+        --bg-darker: #08090c;
+        --accent: #5b8cff;
+        --accent-glow: rgba(91, 140, 255, 0.4);
+        --text-main: #e0e6ed;
+        --text-muted: #94a3b8;
+        --chrome-start: #e2e8f0;
+        --chrome-mid: #94a3b8;
+        --chrome-end: #5b8cff;
+        --glass: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --shadow: 0 10px 30px rgba(0,0,0,0.5);
+        --font-head: 'Michroma', sans-serif;
+        --font-body: system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        font-family: var(--font-body);
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    /* Animated Background Layer */
+    #bg-canvas {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .texture-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 2px,
+            rgba(255,255,255,0.03) 2px,
+            rgba(255,255,255,0.03) 4px
+        );
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+        width: 390px;
+        height: 800px;
+        background: var(--bg-darker);
+        border-radius: 44px;
+        border: 10px solid #1a1d24;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    @media (max-width: 500px) {
+        .phone-frame {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+            border: none;
+        }
+        .desktop-label { display: none; }
+    }
+
+    /* Scrollable Content */
+    .scroll-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        padding-bottom: 120px; /* Space for nav */
+        scrollbar-width: none;
+    }
+    .scroll-content::-webkit-scrollbar { display: none; }
+
+    /* Typography */
+    h1, h2, h3 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 1px; }
+    
+    .chrome-text {
+        background: linear-gradient(135deg, var(--chrome-start), var(--chrome-mid), var(--chrome-end));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    /* 1. Top Bar */
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        z-index: 2;
+    }
+
+    .brand {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--accent);
+        text-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .stats-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .flame-icon { color: #ff6b6b; }
+    .xp-icon { color: #fbbf24; }
+
+    .goal-ring {
+        position: relative;
+        width: 36px; height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .goal-ring svg { transform: rotate(-90deg); }
+    .goal-ring text {
+        position: absolute;
+        font-size: 10px;
+        font-weight: bold;
+        fill: var(--text-main);
+    }
+
+    /* 2. Phase Banner */
+    .phase-banner {
+        margin-bottom: 32px;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+        border-left: 4px solid var(--accent);
+        clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+    }
+
+    .phase-tag {
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: inline-block;
+        background: rgba(91, 140, 255, 0.1);
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .phase-title {
+        font-size: 28px;
+        line-height: 1.2;
+        margin-bottom: 8px;
+    }
+
+    .phase-subline {
+        font-size: 14px;
+        color: var(--text-muted);
+        font-style: italic;
+    }
+
+    /* 3. Today Card */
+    .today-card {
+        background: linear-gradient(to bottom, #1e232e, #161a22);
+        border-radius: 20px;
+        padding: 24px;
+        margin-bottom: 32px;
+        position: relative;
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .workout-meta {
+        font-size: 13px;
+        color: var(--text-muted);
+        background: rgba(0,0,0,0.3);
+        padding: 6px 12px;
+        border-radius: 12px;
+    }
+
+    .exercise-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .exercise-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 12px;
+        border-left: 3px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .exercise-row:hover {
+        border-left-color: var(--accent);
+        background: rgba(255,255,255,0.06);
+    }
+
+    .ex-name { font-weight: 600; font-size: 15px; }
+    .ex-reps { font-size: 13px; color: var(--accent); }
+
+    .btn-start {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(90deg, var(--accent), #4a76d6);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-family: var(--font-head);
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(91, 140, 255, 0.3);
+        transition: transform 0.1s, box-shadow 0.3s;
+    }
+
+    .btn-start:active { transform: scale(0.98); }
+
+    /* 4. Your Path (Vertical Progression) */
+    .path-section {
+        margin-bottom: 24px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .path-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        position: relative;
+    }
+
+    .path-line {
+        position: absolute;
+        left: 24px;
+        top: 0; bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--accent), #334155);
+        z-index: 0;
+    }
+
+    .step {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0d0f14;
+        border: 2px solid #334155;
+        clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
+        transition: all 0.3s ease;
+    }
+
+    .step-icon svg { width: 24px; height: 24px; fill: var(--text-muted); }
+
+    /* Hexagon States */
+    .step.done .step-icon { border-color: var(--accent); background: rgba(91, 140, 255, 0.1); }
+    .step.done .step-icon svg { fill: var(--accent); }
+
+    .step.current .step-icon {
+        border-color: var(--accent);
+        background: linear-gradient(135deg, rgba(91, 140, 255, 0.2), rgba(91, 140, 255, 0.05));
+        box-shadow: 0 0 20px var(--accent-glow);
+        transform: scale(1.05);
+    }
+    .step.current .step-icon svg { fill: white; }
+
+    .step.locked .step-icon { border-color: #334155; opacity: 0.6; }
+    .step.locked .step-icon svg { fill: #64748b; }
+
+    .step-content { flex: 1; }
+
+    .step-tag {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 4px 8px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-bottom: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .tag-lesson { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .tag-workout { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .tag-checkpoint { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+    .step-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--text-main); }
+    .step-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+    /* 5. Bottom Navigation */
+    .bottom-nav {
+        position: absolute;
+        bottom: 20px;
+        left: 20px; right: 20px;
+        background: rgba(13, 15, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 12px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        z-index: 10;
+    }
+
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.3s;
+        padding: 8px;
+    }
+
+    .nav-item.active { color: var(--accent); }
+    .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+    .nav-item span { font-size: 11px; font-weight: 600; }
+
+    /* Animations */
+    @keyframes pulse-glow {
+        0% { box-shadow: 0 0 0 0 rgba(91, 140, 255, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(91, 140, 255, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(91, 140, 255, 0); }
+    }
+
+    .step.current .step-icon { animation: pulse-glow 2s infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .step.current .step-icon { animation: none; }
+        #bg-canvas { animation: none; }
+    }
+
+    /* Desktop Label */
+    .desktop-label {
+        position: absolute;
+        top: 20px;
+        text-align: center;
+        font-family: var(--font-head);
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 14px;
+        background: rgba(91, 140, 255, 0.1);
+        padding: 8px 16px;
+        border-radius: 50px;
+        border: 1px solid var(--accent-glow);
+    }
+</style>
+</head>
+<body>
+
+    <div class="desktop-label">Ultimate Body Blueprint</div>
+
+    <div class="phone-frame">
+        <canvas id="bg-canvas"></canvas>
+        <div class="texture-overlay"></div>
+
+        <div class="scroll-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="brand">UB</div>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <svg class="flame-icon" width="18" height="18" viewBox="0 0 24 24"><path d="M12 2c.5 0 1 .5 1 1v2c0 .5-.5 1-1 1s-1-.5-1-1V3c0-.5.5-1 1-1zm0 6c2.5 0 4.5 2 4.5 4.5S14.5 17 12 17s-4.5-2-4.5-4.5S9.5 8 12 8zm0 12c3.5 0 6.5-2.5 7.5-6 .5-2 2.5-3 4.5-3 1.5 0 2.5 1 2.5 2.5 0 1.5-1 2.5-2.5 2.5-1 0-2-.5-2.5-1.5-.5-1-1.5-1.5-2.5-1.5-1 0-2 .5-2.5 1.5-.5 1-1.5 1.5-2.5 1.5-1.5 0-2.5-1-2.5-2.5 0-1.5 1-2.5 2.5-2.5 2 0 4 1 4.5 3 1 3.5 4 6 7.5 6 3.5 0 6.5-2.5 7.5-6 .5-2 2.5-3 4.5-3 1.5 0 2.5 1 2.5 2.5 0 1.5-1 2.5-2.5 2.5-1 0-2-.5-2.5-1.5-.5-1-1.5-1.5-2.5-1.5-1 0-2 .5-2.5 1.5-.5 1-1.5 1.5-2.5 1.5-1.5 0-2.5-1-2.5-2.5 0-1.5 1-2.5 2.5-2.5 2 0 4 1 4.5 3 1 3.5 4 6 7.5 6z"/></svg>
+                        <span>4</span>
+                    </div>
+                    <div class="stat-item">
+                        <svg class="xp-icon" width="18" height="18" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l-10-5 10 5 10-5-10 5z"/></svg>
+                        <span>160 XP</span>
+                    </div>
+                    <div class="goal-ring">
+                        <svg width="36" height="36" viewBox="0 0 36 36">
+                            <path d="M18 2.05a15.94 15.94 0 0 1 15.95 15.95 15.94 15.94 0 0 1-15.95 15.95A15.94 15.94 0 0 1 2.05 18 15.94 15.94 0 0 1 18 2.05z" fill="none" stroke="#5b8cff" stroke-width="3"/>
+                            <path d="M18 2.05a15.94 15.94 0 0 1 15.95 15.95" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="60 100" stroke-dashoffset="0"/>
+                        </svg>
+                        <text x="18" y="20" text-anchor="middle">30/50</text>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Phase Banner -->
+            <section class="phase-banner">
+                <span class="phase-tag">PHASE 1 · WEEK 1</span>
+                <h2 class="phase-title chrome-text">FOUNDATION</h2>
+                <p class="phase-subline">Form · Control · Consistency</p>
+            </section>
+
+            <!-- Today Card -->
+            <section class="today-card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="chrome-text" style="font-size: 20px;">Workout A · Full body</h3>
+                        <div class="workout-meta">4 exercises · ~35 min</div>
+                    </div>
+                </div>
+                <div class="exercise-list">
+                    <div class="exercise-row">
+                        <span class="ex-name">Squat</span>
+                        <span class="ex-reps">3×8–10</span>
+                    </div>
+                    <div class="exercise-row">
+                        <span class="ex-name">Push-Up</span>
+                        <span class="ex-reps">3×8–10</span>
+                    </div>
+                    <div class="exercise-row">
+                        <span class="ex-name">Bent-Over Row</span>
+                        <span class="ex-reps">3×8–10</span>
+                    </div>
+                    <div class="exercise-row">
+                        <span class="ex-name">Plank</span>
+                        <span class="ex-reps">2×20–40s</span>
+                    </div>
+                </div>
+                <button class="btn-start">START WORKOUT</button>
+            </section>
+
+            <!-- Your Path -->
+            <section class="path-section">
+                <h3 class="section-title chrome-text">YOUR PATH</h3>
+                <div class="path-container">
+                    <div class="path-line"></div>
+
+                    <!-- Step 1 -->
+                    <div class="step done">
+                        <div class="step-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9 4.99L22 15l-11-6-9 4.99V3z"/></svg>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-tag tag-lesson">Lesson</span>
+                            <div class="step-title">Welcome · The 7 principles</div>
+                            <div class="step-desc">Introduction to the blueprint methodology.</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="step done">
+                        <div class="step-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-tag tag-lesson">Lesson</span>
+                            <div class="step-title">Principle 1 · Proper form</div>
+                            <div class="step-desc">Mastering alignment for injury prevention.</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 (Current) -->
+                    <div class="step current">
+                        <div class="step-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2l9 4.91V14l-9 4.91L3 14V6.91L12 2zm0 2.18L6 7.5v8.5l6 2.82 6-2.82V7.5l-6-2.82zM11 16h2v2h-2v-2zm0-6h2v2h-2v-2z"/></svg>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-tag tag-workout">Workout</span>
+                            <div class="step-title">Workout A · Full body</div>
+                            <div class="step-desc">Current active session. Focus on compound movements.</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="step locked">
+                        <div class="step-icon">
+                            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1s3.1 1.4 3.1 3.1v2z"/></svg>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-tag tag-lesson">Lesson</span>
+                            <div class="step-title">Principle 2 · Mind–muscle</div>
+                            <div class="step-desc">Enhancing neural drive and muscle recruitment.</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="step locked">
+                        <div class="step-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V7h2v5zm4 0h-2V7h2v5zm-8 0H7V7h2v5z"/></svg>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-tag tag-workout">Workout</span>
+                            <div class="step-title">Workout B · Full body</div>
+                            <div class="step-desc">Advanced hypertrophy and strength focus.</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="step locked">
+                        <div class="step-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.24.02-.48.06-.72C6.18 10.35 8.83 8 12 8s5.82 2.35 6.94 5.35c.04.24.06.48.06.72 0 4.08-3.05 7.44-7 7.93z"/></svg>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-tag tag-checkpoint">Checkpoint</span>
+                            <div class="step-title">Principle 3 · Time under tension</div>
+                            <div class="step-desc">Optimizing tempo for maximum growth.</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 7 -->
+                    <div class="step locked">
+                        <div class="step-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2l9 4.91V14l-9 4.91L3 14V6.91L12 2zm0 2.18L6 7.5v8.5l6 2.82 6-2.82V7.5l-6-2.82zM11 16h2v2h-2v-2zm0-6h2v2h-2v-2z"/></svg>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-tag tag-checkpoint">Checkpoint</span>
+                            <div class="step-title">Week 1 checkpoint</div>
+                            <div class="step-desc">Review progress and adjust training load.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l-10-5 10 5 10-5-10 5z"/></svg>
+                <span>Path</span>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V7h2v5zm4 0h-2V7h2v5zm-8 0H7V7h2v5z"/></svg>
+                <span>Train</span>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.42-7.09 7.09-4-4-6 6.01z"/></svg>
+                <span>Progress</span>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <span>Profile</span>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // Canvas Animation for Metallic Sheen
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let time = 0;
+
+        function resize() {
+            width = canvas.width = canvas.parentElement.clientWidth;
+            height = canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Create gradient for metallic sheen
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, 'rgba(255, 255, 255, 0.03)');
+            gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.08)');
+            gradient.addColorStop(1, 'rgba(91, 140, 255, 0.03)');
+
+            ctx.fillStyle = gradient;
+            
+            // Draw moving shapes
+            const offset = (time * 0.5) % (width + 200);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            
+            // Wave-like top edge
+            for (let x = 0; x <= width; x += 50) {
+                const y = height - 100 + Math.sin((x + offset) * 0.01) * 50;
+                ctx.lineTo(x, y);
+            }
+            
+            ctx.lineTo(width, 0);
+            ctx.lineTo(0, 0);
+            ctx.fill();
+
+            // Draw subtle grid lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            const gridOffset = (time * 0.2) % gridSize;
+            
+            for (let x = gridOffset; x < width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = gridOffset; y < height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            time += 1;
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        draw();
+
+        // Interaction: Nav Item Click
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Interaction: Start Workout Button
+        const startBtn = document.querySelector('.btn-start');
+        startBtn.addEventListener('click', () => {
+            startBtn.style.transform = 'scale(0.95)';
+            setTimeout(() => startBtn.style.transform = 'scale(1)', 100);
+            // Simulate workout start
+            const originalText = startBtn.innerText;
+            startBtn.innerText = "WORKOUT IN PROGRESS";
+            startBtn.style.background = "linear-gradient(90deg, #34d399, #10b981)";
+        });
+    </script>
+</body>
+</html>

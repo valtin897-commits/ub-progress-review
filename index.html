@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>UB Progress Review</title>
+<style>
+  :root {
+    --bg: #00103f; --panel: #001b71; --line: rgba(255,255,255,.12);
+    --text: #f2f5ff; --muted: #a9b6e6; --blue: #1f4dff; --blue2: #5b7fff;
+    --warn: #ffb547;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 56px 0 32px; border-bottom: 1px solid var(--line);
+    background: radial-gradient(80% 120% at 80% -20%, rgba(31,77,255,.45), transparent 60%); }
+  .eyebrow { letter-spacing: .18em; text-transform: uppercase; font-size: 12px; color: var(--blue2); font-weight: 700; }
+  h1 { font-size: clamp(30px, 6vw, 52px); line-height: 1.05; margin: 10px 0 12px; text-transform: uppercase; letter-spacing: .01em; }
+  h2 { font-size: clamp(22px, 3.4vw, 30px); margin: 0 0 6px; text-transform: uppercase; }
+  .lead { color: var(--muted); max-width: 680px; margin: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  nav a { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  nav a:hover { border-color: var(--blue2); }
+  section { padding: 48px 0; border-bottom: 1px solid var(--line); }
+  .num { color: var(--blue2); font-weight: 800; margin-right: 8px; }
+  .grid { display: grid; gap: 20px; grid-template-columns: 1.4fr 1fr; align-items: start; margin-top: 20px; }
+  .grid.even { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 760px) { .grid, .grid.even { grid-template-columns: 1fr; } }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 8px 12px; font-size: 13px; color: var(--muted); }
+  .phones { display: flex; gap: 14px; }
+  .phones figure { flex: 1; }
+  ul { padding-left: 20px; margin: 10px 0; }
+  li { margin: 4px 0; }
+  .btn { display: inline-block; background: var(--blue); color: #fff; text-decoration: none; font-weight: 700;
+    padding: 12px 20px; border-radius: 10px; margin: 12px 8px 0 0; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); }
+  .btn:hover { filter: brightness(1.15); }
+  .note { border-left: 3px solid var(--warn); padding: 8px 12px; background: rgba(255,181,71,.08); border-radius: 0 8px 8px 0; font-size: 14px; color: #ffe3b5; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  td:first-child { white-space: nowrap; color: var(--muted); }
+  .tablewrap { overflow-x: auto; }
+  .q { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .q b { display: block; margin-bottom: 4px; }
+  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  @media (max-width: 760px) { .links { grid-template-columns: 1fr; } }
+  .lk { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; background: var(--blue); color: #fff; text-decoration: none; min-width: 0; }
+  .lk span { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .lk b { font-size: 17px; text-decoration: underline; overflow-wrap: anywhere; }
+  .lk small { font-size: 13px; opacity: .85; }
+  .lk:hover { filter: brightness(1.15); }
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 13px; }
+  th.h, td.h { text-align: right; white-space: nowrap; }
+  tr.tot td { border-top: 2px solid var(--line); border-bottom: 0; color: var(--text); }
+  .due { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 20px; padding: 18px 20px; border-radius: 14px; background: var(--panel); border: 1px solid var(--blue); }
+  .due span { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .due b { font-size: 28px; }
+  .due small { flex-basis: 100%; color: var(--muted); }
+  @media print {
+    body { background: #fff; color: #111; }
+    header { background: none; }
+    nav, .btn, .phones, figure { display: none; }
+    .lead, td:first-child, th, footer, figcaption { color: #444; }
+    section { break-inside: avoid-page; border-color: #ddd; }
+    th, td { border-color: #ddd; }
+    .q { background: #f4f6ff; border-color: #ccd; }
+    .note { color: #6b4500; }
+    .lk { background: #1f4dff !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+    .lk span, .lk small { color: #fff !important; }
+    .due { background: #f4f6ff; border-color: #99a; }
+    .due span, .due small { color: #444; }
+    tr.tot td { color: #111; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Ultimate Body Blueprint · Progress review · Dec 3, 2026</div>
+    <h1>Website upgrade &amp; app preview</h1>
+    <p class="lead">Everything from this work session in one place. Tap a link below to open the working mockups. Nothing here is live: your current website hasn't been touched.</p>
+    <div class="links">
+      <a class="lk" href="https://valtin897-commits.github.io/ub-progress-review/"><span>Start here · Progress review</span><b>valtin897-commits.github.io/ub-progress-review/</b><small>Website and app previews, app styles, your workflow board, site findings, questions and work log</small></a>
+      <a class="lk" href="https://valtin897-commits.github.io/ub-progress-review/website/"><span>Website mockup</span><b>valtin897-commits.github.io/ub-progress-review/website/</b><small>The full redesigned site to scroll and click through, on phone or computer</small></a>
+    </div>
+    <nav>
+      <a href="#website">1 · Website</a>
+      <a href="#app">2 · App check-in</a>
+      <a href="#styles">3 · App styles</a>
+      <a href="#workflow">4 · Your workflow</a>
+      <a href="#findings">5 · Site findings</a>
+      <a href="#decisions">6 · Your decisions</a>
+      <a href="#log">7 · Work log</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="website">
+  <h2><span class="num">1</span>Website upgrade</h2>
+  <p class="lead">A redesign built around your book and the 7 principles, using your real logo and book covers.</p>
+  <div class="grid">
+    <figure><img src="shots/web-hero.png" alt="Website mockup, desktop hero"><figcaption>Desktop: animated UB logo on the gold-and-blue background</figcaption></figure>
+    <div>
+      <ul>
+        <li><b>3D particle logo</b>: your UB logo built from glowing dots, with chrome shading. It moves with the mouse or a finger.</li>
+        <li><b>Book front and center</b>: shaded cover, one clear "Pre-order" button.</li>
+        <li><b>The 7 principles</b> named on the page. The current site never lists them.</li>
+        <li><b>4-phase plan</b> as a timeline that draws itself as you scroll.</li>
+        <li><b>Gold-and-blue space background</b> across the whole site, with soft light rays and drifting light.</li>
+        <li><b>Workouts by body system</b>: tap the lymphatic system, heart, lungs or muscles on a drawing of the body to see the workouts that train it, each with an animated exercise drawing.</li>
+        <li>Tested on phone, tablet and desktop sizes.</li>
+      </ul>
+      <a class="btn" href="website/index.html" target="_blank">Open website mockup</a>
+    </div>
+  </div>
+  <div class="grid even">
+    <figure><img src="shots/web-plan.png" alt="4-phase plan timeline"><figcaption>The 4-phase plan</figcaption></figure>
+    <figure><img src="shots/web-systems.png" alt="Workouts by body system"><figcaption>Workouts by body system</figcaption></figure>
+  </div>
+</section>
+
+<section id="app">
+  <h2><span class="num">2</span>App: daily check-in</h2>
+  <p class="lead">What you see when you open the app each day. Click through it as if you were the user.</p>
+  <div class="grid">
+    <div class="phones">
+      <figure><img src="shots/checkin.png" alt="Welcome screen"><figcaption>Welcome, Greg</figcaption></figure>
+      <figure><img src="shots/path.png" alt="Learning path"><figcaption>Learning path</figcaption></figure>
+    </div>
+    <div>
+      <ol>
+        <li><b>Personal welcome</b> with your streak and current phase, and the UB logo in 3D dots behind it.</li>
+        <li><b>Food library</b>: pick your favorite foods. Choices follow the book's nutrition rules.</li>
+        <li><b>"Motivated to work out today?"</b>
+          <ul><li><b>Yes</b> → today's workout, with drawings of each move.</li>
+          <li><b>No</b> → a gentle recovery session, so the streak and the habit stay alive.</li></ul></li>
+        <li><b>Lesson path</b>: short daily lessons from the book, step by step, like a language app but built for training.</li>
+      </ol>
+      <a class="btn" href="app/checkin.html" target="_blank">Open check-in</a>
+      <a class="btn ghost" href="app/index.html" target="_blank">Open lesson path</a>
+    </div>
+  </div>
+</section>
+
+<section id="styles">
+  <h2><span class="num">3</span>App styles: pick a look</h2>
+  <p class="lead">The same app in six styles, each with a live animated background. Pick one, or mix them ("3's colors with 5's background").</p>
+  <figure style="margin-top:20px"><img src="shots/styles.png" alt="Six app style options"><figcaption>1 Night Gym · 2 Pulse · 3 Chrome · 4 Aurora · 5 Blueprint · 6 Iron</figcaption></figure>
+  <a class="btn" href="app/variants/index.html" target="_blank">Compare all 6 styles</a>
+</section>
+
+<section id="workflow">
+  <h2><span class="num">4</span>Your app workflow: edit it yourself</h2>
+  <p class="lead">The base plan for how the app flows, in 9 steps. You can change it however you want.</p>
+  <div class="grid">
+    <figure><img src="shots/workflow.png" alt="Editable workflow board"><figcaption>Editable workflow board</figcaption></figure>
+    <div>
+      <ul>
+        <li>Type in any box, and add your notes to each step.</li>
+        <li>Mark each step <b>Keep / Change / Remove / New idea</b>.</li>
+        <li>Add, move or delete steps.</li>
+        <li>Saves on your device automatically.</li>
+        <li>When you're done, press <b>"Copy my answers"</b> and paste them into a message to Valentino.</li>
+      </ul>
+      <a class="btn" href="app/workflow.html" target="_blank">Open workflow board</a>
+    </div>
+  </div>
+</section>
+
+<section id="findings">
+  <h2><span class="num">5</span>What we found on the current site</h2>
+  <p class="lead">ultimatebodyblueprint.com was reviewed page by page on desktop and phone. These were the most important issues:</p>
+  <ol>
+    <li><b>Prices don't match.</b> The home page says $19.99 and the product page says $29.99.</li>
+    <li><b>A pop-up covers the homepage</b> on arrival and mixes a job ad with a discount signup.</li>
+    <li><b>"120 reviews" on a pre-order book.</b> Please confirm where these came from, or remove them.</li>
+    <li><b>Empty or broken blocks</b>: blank product image, empty "Trusted Partners", and an "Events" heading you can't see.</li>
+    <li><b>Stock gym photos</b> in place of your own book and brand.</li>
+    <li><b>The 7 principles are never named.</b></li>
+    <li><b>Slow</b>: the home page took about 14 seconds to load in a single test (one run, not a full speed audit).</li>
+  </ol>
+</section>
+
+<section id="decisions">
+  <h2><span class="num">6</span>What we need from you</h2>
+  <div class="grid even">
+    <div class="q"><b>Book price</b>$19.99 or $29.99? Hardcover and softcover prices?</div>
+    <div class="q"><b>App style</b>Which of the 6 looks (or which mix)?</div>
+    <div class="q"><b>Workflow</b>Mark up the workflow board and send back the text file.</div>
+    <div class="q"><b>Reviews &amp; claims</b>Source for the 120 reviews, the "100% of profits" wording, and the science claims.</div>
+    <div class="q"><b>Workout content</b>OK to show workouts from the book publicly on the site?</div>
+    <div class="q"><b>Event</b>Nevada city, April dates and year, expected headcount and budget.</div>
+  </div>
+</section>
+
+<section id="log">
+  <h2><span class="num">7</span>Work log</h2>
+  <p class="lead">One 8-hour shift, December 2–3, 2026. All times Pacific (PST), billed in tenths of an hour.</p>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Time</th><th>Work</th><th>Result</th><th class="h">Hours</th></tr>
+    <tr><td>Dec 2 · 10:25 PM–10:41 PM</td><td>App release research</td><td>What's needed to publish on iPhone and Android, including test versions</td><td class="h">0.3</td></tr>
+    <tr><td>Dec 2 · 10:41 PM–10:49 PM</td><td>Client requirements</td><td>Questions covering app priorities, event needs and scope</td><td class="h">0.1</td></tr>
+    <tr><td>Dec 2 · 10:49 PM–11:13 PM</td><td>Event planning brief</td><td>Nevada, April and alcohol requirements recorded; planning checklist</td><td class="h">0.4</td></tr>
+    <tr><td>Dec 2 · 11:13 PM–11:34 PM</td><td>App requirements</td><td>Feature list and the technology needed to build it</td><td class="h">0.3</td></tr>
+    <tr><td>Dec 2–3 · 11:34 PM–12:44 AM</td><td>App build setup</td><td>Development tools checked; first onboarding flow and copy drafted</td><td class="h">1.2</td></tr>
+    <tr><td>Dec 3 · 12:44 AM–1:10 AM</td><td>Book → app planning</td><td>Reviewed the 7 principles and 4 phases; app plan set to "foundations first"</td><td class="h">0.4</td></tr>
+    <tr><td>Dec 3 · 1:10 AM–1:51 AM</td><td>Project documentation</td><td>Book content and project notes prepared for the build</td><td class="h">0.7</td></tr>
+    <tr><td>Dec 3 · 1:51 AM–2:01 AM</td><td>Website review</td><td>Page-by-page review of the current site; first upgrade mockup</td><td class="h">0.2</td></tr>
+    <tr><td>Dec 3 · 2:01 AM–3:15 AM</td><td>Animation research & motion design</td><td>Studied reference sites; built the animation effects used in the mockup</td><td class="h">1.2</td></tr>
+    <tr><td>Dec 3 · 3:15 AM–3:33 AM</td><td>Animated UB logo</td><td>3D particle logo, tuned for phones</td><td class="h">0.3</td></tr>
+    <tr><td>Dec 3 · 3:33 AM–4:18 AM</td><td>Website mockup v2</td><td>Logo shading, book cover, rising text, timeline, workout cards with drawings</td><td class="h">0.7</td></tr>
+    <tr><td>Dec 3 · 4:18 AM–4:28 AM</td><td>App mockup</td><td>Lesson path and workout flow (5 screens)</td><td class="h">0.2</td></tr>
+    <tr><td>Dec 3 · 4:28 AM–4:46 AM</td><td>App style directions</td><td>6 style options with animated backgrounds</td><td class="h">0.3</td></tr>
+    <tr><td>Dec 3 · 4:46 AM–4:54 AM</td><td>Daily check-in</td><td>Personal welcome, food library, motivation question with workout and recovery paths</td><td class="h">0.1</td></tr>
+    <tr><td>Dec 3 · 4:54 AM–5:00 AM</td><td>Check-in logo background</td><td>Shaded 3D-dot UB logo behind the welcome screen</td><td class="h">0.1</td></tr>
+    <tr><td>Dec 3 · 5:00 AM–5:13 AM</td><td>App workflow board</td><td>Editable 9-step app workflow for your input</td><td class="h">0.2</td></tr>
+    <tr><td>Dec 3 · 5:13 AM–5:18 AM</td><td>Review package</td><td>Overview page, screenshots and work log</td><td class="h">0.1</td></tr>
+    <tr><td>Dec 3 · 5:18 AM–5:34 AM</td><td>App & website overview</td><td>Side-by-side review of the app, the new website and the current site</td><td class="h">0.3</td></tr>
+    <tr><td>Dec 3 · 5:34 AM–5:39 AM</td><td>Website mockup v3</td><td>Gold-and-blue background; workouts organized by body system with animated body drawings</td><td class="h">0.1</td></tr>
+    <tr><td>Dec 3 · 5:39 AM–6:25 AM</td><td>Final review & delivery prep</td><td>Overview finished; work log and timesheet finalized</td><td class="h">0.8</td></tr>
+    <tr class="tot"><td></td><td><b>Total</b></td><td>Dec 2, 10:25 PM – Dec 3, 6:25 AM · $25.00 / hour</td><td class="h"><b>8.0</b></td></tr>
+  </table>
+  </div>
+  <div class="due"><span>Amount due</span><b>$200.00</b><small>8.0 hours × $25.00 / hour, billed in tenths of an hour (6 minutes)</small></div>
+</section>
+
+</main>
+<footer class="wrap">Prepared by Valentino for Ultimate Body Blueprint · December 3, 2026.<br>Everything here is a mockup for review. Nothing has been published and your live website is unchanged.<br>View the full review online: https://valtin897-commits.github.io/ub-progress-review/ · Website mockup: https://valtin897-commits.github.io/ub-progress-review/website/</footer>
+</body>
+</html>

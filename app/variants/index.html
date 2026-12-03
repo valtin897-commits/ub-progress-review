@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UB App — Pick a Style</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; background: #05060c; color: #fff; font-family: system-ui, sans-serif; }
+  header { max-width: 1400px; margin: 0 auto; padding: 32px 20px 8px; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
+  header p { color: rgba(255,255,255,.6); margin: 6px 0 0; }
+  main { max-width: 1400px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 28px; }
+  .v { display: grid; gap: 12px; justify-items: center; }
+  .frame { width: 312px; height: 640px; border-radius: 38px; overflow: hidden; border: 8px solid #1b1d28; box-shadow: 0 30px 60px -30px rgba(0,0,0,.9); background: #000; }
+  .frame iframe { width: 390px; height: 800px; border: 0; transform: scale(.8); transform-origin: 0 0; }
+  .meta { text-align: center; max-width: 320px; }
+  .meta b { display: block; font-size: 18px; letter-spacing: .02em; }
+  .meta b span { color: rgba(255,255,255,.45); font-weight: 700; margin-right: 6px; }
+  .meta p { margin: 4px 0 8px; font-size: 13px; color: rgba(255,255,255,.6); }
+  .meta a { font-size: 13px; color: #8fb0ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pick a style</h1>
+  <p>Same app, six looks. All backgrounds are live. Tell Valentino the number(s) you like — mixing is fine ("3's colors with 5's background").</p>
+</header>
+<main>
+  <div class="v"><div class="frame"><iframe src="1-night-gym.html" title="Night Gym" loading="lazy"></iframe></div>
+    <div class="meta"><b><span>1</span>Night Gym</b><p>Navy glass cards, drifting glowing dust, light beam. Closest to the website.</p><a href="1-night-gym.html" target="_blank">Open full size ↗</a></div></div>
+  <div class="v"><div class="frame"><iframe src="2-pulse.html" title="Pulse" loading="lazy"></iframe></div>
+    <div class="meta"><b><span>2</span>Pulse</b><p>Black + hot red, a heartbeat line running behind everything. High energy.</p><a href="2-pulse.html" target="_blank">Open full size ↗</a></div></div>
+  <div class="v"><div class="frame"><iframe src="3-chrome.html" title="Chrome" loading="lazy"></iframe></div>
+    <div class="meta"><b><span>3</span>Chrome</b><p>Brushed metal, sweeping sheen, chrome headings. Matches the UB logo.</p><a href="3-chrome.html" target="_blank">Open full size ↗</a></div></div>
+  <div class="v"><div class="frame"><iframe src="4-aurora.html" title="Aurora" loading="lazy"></iframe></div>
+    <div class="meta"><b><span>4</span>Aurora</b><p>Soft moving color glow, frosted glass. Calm, premium wellness.</p><a href="4-aurora.html" target="_blank">Open full size ↗</a></div></div>
+  <div class="v"><div class="frame"><iframe src="5-blueprint.html" title="Blueprint" loading="lazy"></iframe></div>
+    <div class="meta"><b><span>5</span>Blueprint</b><p>Technical drawing grid, a figure sketching itself. Plays on the book's name.</p><a href="5-blueprint.html" target="_blank">Open full size ↗</a></div></div>
+  <div class="v"><div class="frame"><iframe src="6-iron.html" title="Iron" loading="lazy"></iframe></div>
+    <div class="meta"><b><span>6</span>Iron</b><p>Concrete, gold, spinning weight plates. Old-school gym.</p><a href="6-iron.html" target="_blank">Open full size ↗</a></div></div>
+</main>
+</body>
+</html>

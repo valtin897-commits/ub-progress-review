@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greg's App Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-dark: #00051c;
+    --bg-glow: radial-gradient(circle at 50% 0%, #1f4dff33 0%, transparent 70%);
+    --accent: #1f4dff;
+    --accent-light: #6f93ff;
+    --text-main: rgba(255,255,255,.95);
+    --text-muted: rgba(255,255,255,.66);
+    --glass-bg: rgba(255,255,255,.06);
+    --glass-border: rgba(255,255,255,.14);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    --font-main: 'Archivo', sans-serif;
+    --status-keep: #2bd576;
+    --status-change: #ffd76a;
+    --status-remove: #ff5a6a;
+    --status-new: #6f93ff;
+    --status-undecided: #8b9bb4;
+}
+
+* { box-sizing: border-box; outline: none; }
+body {
+    margin: 0; padding: 0;
+    font-family: var(--font-main);
+    background-color: var(--bg-dark);
+    background-image: var(--bg-glow);
+    color: var(--text-main);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 { font-weight: 900; font-stretch: 115%; text-transform: uppercase; margin: 0 0 0.5em 0; letter-spacing: 0.02em; }
+h1 { font-size: 2.5rem; color: #fff; }
+h2 { font-size: 1.5rem; color: var(--accent-light); }
+h3 { font-size: 1.1rem; font-weight: 800; }
+p { margin: 0; }
+
+/* Layout */
+.container { max-width: 980px; margin: 0 auto; padding: 20px; }
+@media (max-width: 360px) { .container { padding: 10px; } }
+
+/* Header */
+header { text-align: center; margin-bottom: 2rem; position: relative; }
+.toolbar { display: flex; justify-content: center; gap: 10px; margin-top: 1.5rem; flex-wrap: wrap; }
+.subtitle { color: var(--text-muted); font-size: 0.95rem; max-width: 600px; margin: 0 auto; }
+
+/* Components */
+.btn {
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    color: var(--text-main); padding: 8px 16px; border-radius: 20px;
+    cursor: pointer; font-family: inherit; font-weight: 700;
+    transition: all 0.2s ease; font-size: 0.9rem;
+}
+.btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #1636b8; }
+
+/* Saved Indicator */
+#save-indicator {
+    position: absolute; top: -10px; right: -10px;
+    background: var(--status-keep); color: #000;
+    padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold;
+    opacity: 0; transition: opacity 0.5s, transform 0.5s;
+}
+#save-indicator.flash { opacity: 1; transform: scale(1.2); }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 2rem; }
+.chip { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+.chip span { padding: 4px 8px; border-radius: 4px; color: #000; }
+
+/* Workflow List */
+.workflow-list { display: flex; flex-direction: column; gap: 24px; padding-left: 10px; }
+.step-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 24px;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.step-card:hover { box-shadow: var(--glass-shadow); }
+.step-card.removed { opacity: 0.7; background: rgba(0,0,0,0.2); }
+.step-card.removed .card-title { text-decoration: line-through; color: var(--text-muted); }
+
+/* Connector Line */
+.step-card::before {
+    content: ''; position: absolute; left: 20px; top: 40px; bottom: -24px;
+    width: 2px; background: var(--glass-border); z-index: 0;
+}
+.step-card:last-child::before { display: none; }
+
+/* Card Header */
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.step-number {
+    width: 32px; height: 32px; background: var(--accent); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.9rem; margin-bottom: 12px; z-index: 1;
+    box-shadow: 0 4px 10px rgba(31, 77, 255, 0.4);
+}
+.card-actions { display: flex; gap: 8px; }
+.icon-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 4px; transition: color 0.2s; }
+.icon-btn:hover { color: var(--accent-light); transform: scale(1.1); }
+
+/* Inputs */
+input, textarea {
+    width: 100%; background: rgba(0,0,0,0.2); border: 1px solid transparent;
+    color: var(--text-main); font-family: inherit; font-size: 1rem;
+    padding: 10px; border-radius: 8px; transition: border-color 0.2s;
+}
+input:focus, textarea:focus { border-color: var(--accent); background: rgba(0,0,0,0.4); }
+.card-title { font-size: 1.4rem; font-weight: 800; border: none; background: transparent; padding: 0; }
+.card-title:focus { outline: none; }
+.card-source { font-size: 0.9rem; color: var(--text-muted); font-style: italic; margin-bottom: 12px; }
+.card-source input { background: transparent; border: none; padding: 4px; }
+.card-source input:focus { border-bottom: 1px solid var(--accent); }
+
+/* Textareas */
+textarea.auto-grow { resize: none; min-height: 80px; line-height: 1.5; }
+.greg-notes { background: rgba(31, 77, 255, 0.08); border-radius: 12px; }
+
+/* Status & Branch */
+.status-selector { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.status-btn {
+    padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; border: 1px solid transparent; color: #fff;
+    transition: all 0.2s;
+}
+.status-btn.active { box-shadow: 0 0 0 2px rgba(255,255,255,0.3); }
+.status-btn[data-status="keep"] { background: var(--status-keep); color: #000; }
+.status-btn[data-status="change"] { background: var(--status-change); color: #000; }
+.status-btn[data-status="remove"] { background: var(--status-remove); color: #000; }
+.status-btn[data-status="new"] { background: var(--status-new); color: #000; }
+.status-btn[data-status="undecided"] { background: var(--status-undecided); color: #000; }
+
+.branch-tag {
+    display: inline-block; margin-top: 8px; font-size: 0.75rem;
+    background: rgba(255,255,255,0.1); color: var(--accent-light);
+    padding: 4px 8px; border-radius: 4px; border-left: 3px solid var(--accent);
+}
+
+/* Overall Notes */
+.overall-notes { margin-top: 3rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 18px; padding: 24px; }
+.overall-notes textarea { min-height: 150px; font-size: 1.1rem; }
+
+/* Print Styles */
+@media print {
+    body { background: #fff; color: #000; }
+    .container { max-width: 100%; }
+    .step-card, .overall-notes { background: #fff; border: 1px solid #ccc; box-shadow: none; }
+    .card-header, .status-selector, .card-actions, .toolbar { display: none; }
+    .card-title { color: #000; font-size: 1.2rem; }
+    .card-source input, .card-notes textarea { border: none; color: #333; }
+    .step-number { background: #000; color: #fff; }
+    .status-btn { border: 1px solid #ccc; color: #000; }
+}
+
+/* Utilities */
+.hidden { display: none; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(31, 77, 255, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(31, 77, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(31, 77, 255, 0); } }
+@keyframes flash { 0% { opacity: 0; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1; transition-duration: 0.01ms !important; }
+}
+  .fld { display: block; margin: 12px 0 5px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div id="save-indicator">Saved ✓</div>
+        <h1>Greg's App Workflow</h1>
+        <div style="color: var(--accent); font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem;">ULTIMATE BODY BLUEPRINT · APP WORKFLOW</div>
+        <p class="subtitle">This is the starting plan. Type anywhere to change it — it saves automatically on this device.</p>
+        
+        <div class="toolbar">
+            <button class="btn btn-primary" id="btn-add">+ Add step</button>
+            <button class="btn" id="btn-export">Export</button>
+            <button class="btn" id="btn-import">Import</button>
+            <button class="btn" id="btn-reset">Reset to base</button>
+            <button class="btn" id="btn-print">Print</button>
+        </div>
+    </header>
+
+    <div class="legend" id="legend">
+        <!-- Populated by JS -->
+    </div>
+
+    <main class="workflow-list" id="workflow-list">
+        <!-- Cards populated by JS -->
+    </main>
+
+    <section class="overall-notes">
+        <h2>Anything else, Greg?</h2>
+        <textarea id="global-notes" aria-label="Overall notes" class="auto-grow" placeholder="Type your overall thoughts here..."></textarea>
+    </section>
+</div>
+
+<!-- Hidden File Input -->
+<input type="file" id="file-input" class="hidden" accept=".json">
+
+<script>
+/**
+ * Data Structure & State
+ */
+const BASE_DATA = {
+    steps: [
+        { id: 1, title: 'Welcome', what: 'Personal greeting: "Good morning — Welcome, Greg." Shows streak, phase and day. Chrome UB logo made of dots floats in the background.', source: '—', notes: '', status: 'undecided', branch: '' },
+        { id: 2, title: 'Food library', what: 'Greg picks his favorite foods in 5 groups (Protein, Carbs, Healthy fats, Vegetables, Water). Meals are suggested only from his picks, protein first.', source: 'Ch. 6 — protein list is from the book; other foods are app suggestions', notes: '', status: 'undecided', branch: '' },
+        { id: 3, title: 'Motivation check', what: '"Any motivation to work out today?" Two answers: Yes — let\'s train / Not really today. Both keep the streak.', source: 'Ch. 7 — rest days are part of the plan', notes: '', status: 'undecided', branch: '' },
+        { id: 4, title: 'Workout', what: 'Workout A or B with an animated drawing for each exercise, set and rep logging, and a rest timer. Ends with a post-workout plate from his favorite foods.', source: 'Ch. 4 — beginner A/B program, rest 30–120 s', notes: '', status: 'undecided', branch: 'IF YES' },
+        { id: 5, title: 'Recovery flow', what: '"That\'s okay — let\'s settle down instead." Explains why gentle movement helps (lymphatic system — general info, needs Greg\'s OK), then ~20 min: easy walk 10 min, deep breathing 5 min, light stretching 3 min, leg swings 2 min.', source: 'Ch. 7 — walking, light stretching, mobility, deep breathing', notes: '', status: 'undecided', branch: 'IF NO' },
+        { id: 6, title: 'Daily lesson', what: 'One principle at a time with one quick question. No penalty for wrong answers.', source: 'The 7 core principles', notes: '', status: 'undecided', branch: '' },
+        { id: 7, title: 'Celebrate', what: 'Streak +1, XP, a short summary and what\'s next (including rest-day reminders).', source: '—', notes: '', status: 'undecided', branch: '' },
+        { id: 8, title: 'Progress', what: 'This week\'s streak, phase progress bar, reps over time, badges.', source: 'Ch. 4 — progressive overload: reps first, then weight', notes: '', status: 'undecided', branch: '' },
+        { id: 9, title: 'Phase checkpoint', what: 'After Foundation, Greg chooses the goal phase: Fat loss OR Muscle building, then deload and repeat.', source: 'Part II — Foundation → Goal phase → Deload → Repeat', notes: '', status: 'undecided', branch: '' }
+    ],
+    notes: ''
+};
+
+const STORAGE_KEY = 'ub-workflow-v1';
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(BASE_DATA));
+
+/**
+ * DOM Elements
+ */
+const els = {
+    list: document.getElementById('workflow-list'),
+    legend: document.getElementById('legend'),
+    globalNotes: document.getElementById('global-notes'),
+    indicator: document.getElementById('save-indicator'),
+    fileInput: document.getElementById('file-input'),
+    btnAdd: document.getElementById('btn-add'),
+    btnExport: document.getElementById('btn-export'),
+    btnImport: document.getElementById('btn-import'),
+    btnReset: document.getElementById('btn-reset'),
+    btnPrint: document.getElementById('btn-print')
+};
+
+/**
+ * Core Functions
+ */
+
+function init() {
+    renderLegend();
+    renderWorkflow();
+    els.globalNotes.value = state.notes;
+    setupEventListeners();
+    saveState(); // Initial save
+}
+
+function renderLegend() {
+    const statuses = ['keep', 'change', 'remove', 'new', 'undecided'];
+    const counts = {};
+    state.steps.forEach(s => { counts[s.status] = (counts[s.status] || 0) + 1; });
+    
+    els.legend.innerHTML = statuses.map(s => {
+        const count = counts[s] || 0;
+        const colors = {
+            keep: '#2bd576', change: '#ffd76a', remove: '#ff5a6a', 
+            new: '#6f93ff', undecided: '#8b9bb4'
+        };
+        return `<div class="chip"><span style="background:${colors[s]}; color:#000;">${s.toUpperCase()}</span> <span style="color:var(--text-muted); font-size:0.8rem;">(${count})</span></div>`;
+    }).join('');
+}
+
+function renderWorkflow() {
+    els.list.innerHTML = state.steps.map((step, index) => createStepHTML(step, index + 1)).join('');
+    renderLegend(); // keep the counts in sync after every change
+}
+
+// escape everything Greg types so quotes or < > can't break the page
+const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const STATUS_COLOR = { keep: '#2bd576', change: '#ffd76a', remove: '#ff5a6a', new: '#6f93ff', undecided: 'rgba(255,255,255,.25)' };
+const STATUS_LABEL = { keep: 'Keep', change: 'Change', remove: 'Remove', new: 'New idea', undecided: 'Undecided' };
+function createStepHTML(step, index) {
+    const isRemoved = step.status === 'remove';
+    const branchHtml = step.branch ? `<div class="branch-tag">${esc(step.branch)}</div>` : '';
+    
+    return `
+    <article class="step-card ${isRemoved ? 'removed' : ''}" data-id="${step.id}" style="border-left:4px solid ${STATUS_COLOR[step.status] || STATUS_COLOR.undecided}">
+        <div class="card-header">
+            <div class="step-number">${index}</div>
+            <div class="card-actions">
+                <button class="icon-btn" title="Move Up" onclick="moveStep(${step.id}, -1)">↑</button>
+                <button class="icon-btn" title="Move Down" onclick="moveStep(${step.id}, 1)">↓</button>
+                <button class="icon-btn" title="Duplicate" onclick="duplicateStep(${step.id})">⧉</button>
+                <button class="icon-btn" title="Delete" onclick="deleteStep(${step.id})">🗑</button>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            ${branchHtml}
+            <input type="text" class="card-title" value="${esc(step.title)}" aria-label="Step title" oninput="updateStep(${step.id}, 'title', this.value)">
+            <label class="fld">What happens</label>
+            <textarea class="auto-grow" aria-label="What happens" oninput="updateStep(${step.id}, 'what', this.value)">${esc(step.what)}</textarea>
+            <label class="fld">From the book</label>
+            <div class="card-source">
+                <input type="text" value="${esc(step.source)}" aria-label="From the book" oninput="updateStep(${step.id}, 'source', this.value)">
+            </div>
+            <label class="fld">Status</label>
+            
+            <div class="status-selector">
+                ${['keep', 'change', 'remove', 'new', 'undecided'].map(s => 
+                    `<button class="status-btn ${step.status === s ? 'active' : ''}" 
+                        data-status="${s}" 
+                        onclick="setStatus(${step.id}, '${s}')">${STATUS_LABEL[s]}</button>`
+                ).join('')}
+            </div>
+        </div>
+        
+        <div class="card-footer" style="margin-top:16px;">
+            <label class="fld" style="color:#ffd76a">✍️ Greg's notes</label>
+            <textarea class="auto-grow greg-notes" aria-label="Greg's Notes" placeholder="Type what you want here…" oninput="updateStep(${step.id}, 'notes', this.value)">${esc(step.notes)}</textarea>
+        </div>
+    </article>
+    `;
+}
+
+function updateStep(id, field, value) {
+    const step = state.steps.find(s => s.id === id);
+    if (step) {
+        step[field] = value;
+        saveState();
+    }
+}
+
+function setStatus(id, newStatus) {
+    const step = state.steps.find(s => s.id === id);
+    if (step) {
+        step.status = newStatus;
+        renderWorkflow(); // Re-render to update styles
+        saveState();
+    }
+}
+
+function moveStep(id, direction) {
+    const index = state.steps.findIndex(s => s.id === id);
+    if (index === -1) return;
+    const newIndex = index + direction;
+    if (newIndex >= 0 && newIndex < state.steps.length) {
+        [state.steps[index], state.steps[newIndex]] = [state.steps[newIndex], state.steps[index]];
+        renderWorkflow();
+        saveState();
+    }
+}
+
+function duplicateStep(id) {
+    const step = state.steps.find(s => s.id === id);
+    if (step) {
+        const newStep = JSON.parse(JSON.stringify(step));
+        newStep.id = Date.now();
+        newStep.title += ' (Copy)';
+        newStep.notes = '';
+        state.steps.push(newStep);
+        renderWorkflow();
+        saveState();
+    }
+}
+
+function deleteStep(id) {
+    if (confirm('Are you sure you want to delete this step?')) {
+        state.steps = state.steps.filter(s => s.id !== id);
+        renderWorkflow();
+        saveState();
+    }
+}
+
+function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    triggerSaveIndicator();
+}
+
+function triggerSaveIndicator() {
+    els.indicator.classList.add('flash');
+    setTimeout(() => els.indicator.classList.remove('flash'), 1500);
+}
+
+function exportData(format) {
+    let content, filename, type;
+    if (format === 'json') {
+        content = JSON.stringify(state, null, 2);
+        filename = 'ub-app-workflow.json';
+        type = 'application/json';
+    } else {
+        content = generateMarkdown();
+        filename = 'ub-app-workflow.md';
+        type = 'text/markdown';
+    }
+    
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function generateMarkdown() {
+    let md = `# Greg's App Workflow\n\n`;
+    md += `## Overview\n${state.notes || 'No overall notes.'}\n\n`;
+    md += `## Steps\n\n`;
+    
+    state.steps.forEach((s, i) => {
+        md += `### ${i+1}. ${s.title}\n`;
+        md += `**Status:** ${s.status} | **Branch:** ${s.branch || 'N/A'}\n\n`;
+        md += `**Source:** ${s.source}\n\n`;
+        md += `**What Happens:**\n${s.what}\n\n`;
+        md += `**Greg's Notes:**\n${s.notes}\n\n`;
+        md += `---\n\n`;
+    });
+    return md;
+}
+
+function importData(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (imported.steps && Array.isArray(imported.steps)) {
+                state = imported;
+                renderWorkflow();
+                els.globalNotes.value = state.notes;
+                saveState();
+                alert('Workflow imported successfully!');
+            } else {
+                throw new Error('Invalid file structure');
+            }
+        } catch (err) {
+            alert('Error importing file: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+function setupEventListeners() {
+    // Debounce save
+    let saveTimeout;
+    const handleInput = () => {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(saveState, 300);
+    };
+
+    els.globalNotes.addEventListener('input', (e) => {
+        state.notes = e.target.value;
+        saveState();
+    });
+
+    els.btnAdd.addEventListener('click', () => {
+        const newStep = {
+            id: Date.now(),
+            title: 'New Step',
+            what: 'Describe what happens here...',
+            source: '',
+            notes: '',
+            status: 'new',
+            branch: ''
+        };
+        state.steps.push(newStep);
+        renderWorkflow();
+        saveState();
+    });
+
+    els.btnExport.addEventListener('click', () => {
+        const menu = document.createElement('div');
+        menu.style.position = 'absolute';
+        menu.style.top = '100px';
+        menu.style.right = '20px';
+        menu.style.background = 'var(--glass-bg)';
+        menu.style.border = '1px solid var(--glass-border)';
+        menu.style.borderRadius = '12px';
+        menu.style.padding = '10px';
+        menu.style.display = 'flex';
+        menu.style.flexDirection = 'column';
+        menu.style.gap = '8px';
+        menu.style.zIndex = '100';
+        
+        const btn1 = document.createElement('button');
+        btn1.className = 'btn';
+        btn1.innerText = 'Download as text (.md)';
+        btn1.onclick = () => { exportData('md'); menu.remove(); };
+
+        const btn2 = document.createElement('button');
+        btn2.className = 'btn';
+        btn2.innerText = 'Download data (.json)';
+        btn2.onclick = () => { exportData('json'); menu.remove(); };
+
+        menu.appendChild(btn1);
+        menu.appendChild(btn2);
+        document.body.appendChild(menu);
+    });
+
+    els.btnImport.addEventListener('click', () => {
+        els.fileInput.click();
+    });
+
+    els.fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) importData(e.target.files[0]);
+        els.fileInput.value = '';
+    });
+
+    els.btnReset.addEventListener('click', () => {
+        if (confirm('Reset to base configuration? This will overwrite current changes.')) {
+            state = JSON.parse(JSON.stringify(BASE_DATA));
+            renderWorkflow();
+            els.globalNotes.value = state.notes;
+            saveState();
+        }
+    });
+
+    els.btnPrint.addEventListener('click', () => window.print());
+}
+
+// Start Application
+init();
+
+</script>
+</body>
+</html>
