@@ -95,6 +95,7 @@
   /* Shield intro (Blender v7, phone-shaped render): anchored so it flies in across the hero's top/right edge, then holds its shine */
   #shield { position: absolute; z-index: 0; pointer-events: none; max-width: none; }
   /* after the intro the shield hovers: a slow float + gentle sway instead of sitting frozen */
+  #shield-intro { position: absolute; z-index: 0; pointer-events: none; visibility: hidden; } #shield-intro.on { visibility: visible; } #shield.waiting { visibility: hidden; }
   #shield.float { animation: shield-float 6s ease-in-out infinite; transform-origin: 43% 50%; }
   @keyframes shield-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-10px) rotate(-.6deg); } 50% { transform: translateY(-16px) rotate(0deg); } 75% { transform: translateY(-7px) rotate(.6deg); } }
   @media (prefers-reduced-motion: reduce) { #shield.float { animation: none; } }
@@ -354,7 +355,7 @@
 <main id="top">
   <!-- HERO -->
   <section class="hero">
-    <img id="shield" alt="" aria-hidden="true" src="assets/shield-intro-portrait.webp" data-still="assets/shield-final-portrait.png">
+    <img id="shield" alt="" aria-hidden="true" src="assets/shield-final-portrait.png"><canvas id="shield-intro" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div class="reveal">
         <div class="eyebrow">By Gregory Temuujin · 40+ years of training</div>
@@ -584,19 +585,45 @@
   // Shield intro: size and place the animation so the finished shield sits in .logo-stage. The video frame is bigger than
   // the stage and reaches past the hero's top/right edge, so the shield enters from the screen edge (the hero clips it).
   (() => {
-    // An animated WebP (plays once, holds the last frame), not a video: iPhones drop a video's see-through layer
-    // (box behind the shield) and freeze it in Low Power Mode.
-    const el = document.getElementById('shield');
+    // The fly-in is an H.264 video with colour on top and the see-through mask below, recombined on a WebGL canvas:
+    // phones decode it in hardware, so it's smooth and see-through on iPhone too (a see-through WebM showed a box there,
+    // an animated WebP was laggy). If it can't play (Low Power Mode, no WebGL) the finished still shows instead.
+    const el = document.getElementById('shield'), cv = document.getElementById('shield-intro');
     const FW = 1440, FH = 1800, CX = 624, CY = 907, SW = 837;  // frame size; finished shield centre and width (px in frame, v8 full-res render)
-    if (reduce) el.src = el.dataset.still;
     const hero = el.closest('.hero'), stage = document.querySelector('.logo-stage');
     const place = () => {
       const h = hero.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width * 0.9 / SW;
-      Object.assign(el.style, { width: FW * k + 'px', height: FH * k + 'px',
+      for (const x of [el, cv]) Object.assign(x.style, { width: FW * k + 'px', height: FH * k + 'px',
         left: (s.left - h.left + s.width / 2 - CX * k) + 'px', top: (s.top - h.top + s.height / 2 - CY * k) + 'px' });
     };
     place(); addEventListener('resize', place);
-    if (!reduce) { const float = () => setTimeout(() => el.classList.add('float'), 4000); el.complete ? float() : el.addEventListener('load', float); }
+    const finish = () => { cv.remove(); el.classList.remove('waiting'); if (!reduce) el.classList.add('float'); };
+    if (reduce) { finish(); return; }
+    el.classList.add('waiting');
+    const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true });
+    if (!gl) { finish(); return; }
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = 'assets/shield-intro-stacked.mp4';
+    const sh = (t, c) => { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); return x; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 t;void main(){t=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D v;varying vec2 t;void main(){vec3 c=texture2D(v,vec2(t.x,t.y*.5)).rgb;float a=texture2D(v,vec2(t.x,.5+t.y*.5)).r;gl_FragColor=vec4(c,a);}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [k, val] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
+    let over = false; const end = () => { if (!over) { over = true; finish(); } };
+    const frame = () => {
+      if (v.readyState >= 2) {
+        if (cv.width !== v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight / 2; gl.viewport(0, 0, cv.width, cv.height); }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); cv.classList.add('on');
+      }
+      if (!v.ended && !over) requestAnimationFrame(frame);
+    };
+    v.addEventListener('ended', () => setTimeout(end, 50)); v.addEventListener('error', end);
+    v.play().then(() => requestAnimationFrame(frame), end);  // refused (e.g. Low Power Mode): show the still
+    setTimeout(() => { if (v.currentTime === 0) end(); }, 6000);
   })();
 
   // Text rise: wrap each word in a mask, rise in once visible.
