@@ -354,7 +354,7 @@
 <main id="top">
   <!-- HERO -->
   <section class="hero">
-    <video id="shield" muted playsinline autoplay preload="auto" aria-hidden="true" data-still="assets/shield-final-portrait.png"><source src="assets/shield-intro-portrait.webm" type="video/webm"></video>
+    <img id="shield" alt="" aria-hidden="true" src="assets/shield-intro-portrait.webp" data-still="assets/shield-final-portrait.png">
     <div class="wrap hero-grid">
       <div class="reveal">
         <div class="eyebrow">By Gregory Temuujin · 40+ years of training</div>
@@ -581,12 +581,14 @@
 <script>
   document.documentElement.classList.add('js');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Shield intro: size and place the video so the finished shield sits in .logo-stage. The video frame is bigger than
+  // Shield intro: size and place the animation so the finished shield sits in .logo-stage. The video frame is bigger than
   // the stage and reaches past the hero's top/right edge, so the shield enters from the screen edge (the hero clips it).
   (() => {
-    let el = document.getElementById('shield');
+    // An animated WebP (plays once, holds the last frame), not a video: iPhones drop a video's see-through layer
+    // (box behind the shield) and freeze it in Low Power Mode.
+    const el = document.getElementById('shield');
     const FW = 1440, FH = 1800, CX = 624, CY = 907, SW = 837;  // frame size; finished shield centre and width (px in frame, v8 full-res render)
-    if (reduce || !el.canPlayType('video/webm; codecs="vp9"')) { const img = new Image(); img.src = el.dataset.still; img.alt = ''; img.id = 'shield'; img.setAttribute('aria-hidden', 'true'); el.replaceWith(img); el = img; }
+    if (reduce) el.src = el.dataset.still;
     const hero = el.closest('.hero'), stage = document.querySelector('.logo-stage');
     const place = () => {
       const h = hero.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = s.width * 0.9 / SW;
@@ -594,7 +596,7 @@
         left: (s.left - h.left + s.width / 2 - CX * k) + 'px', top: (s.top - h.top + s.height / 2 - CY * k) + 'px' });
     };
     place(); addEventListener('resize', place);
-    if (el.tagName === 'VIDEO') el.addEventListener('ended', () => el.classList.add('float')); else if (!reduce) el.classList.add('float');
+    if (!reduce) { const float = () => setTimeout(() => el.classList.add('float'), 4000); el.complete ? float() : el.addEventListener('load', float); }
   })();
 
   // Text rise: wrap each word in a mask, rise in once visible.
